@@ -1,21 +1,336 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-c="rhys">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rosequill: Romantasy Stories</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rosequill · Romantasy where you write your own lines</title>
+<meta name="description" content="Interactive fantasy romance for iPhone. A dragon rider, a fae prince and a vampire answer what you actually write, and remember it. Free. 18+.">
+<meta name="theme-color" content="#0b0810">
+<meta name="color-scheme" content="dark">
+<meta name="apple-itunes-app" content="app-id=6842261925">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rosequill">
+<meta property="og:title" content="Rosequill · Romantasy where you write your own lines">
+<meta property="og:description" content="A dragon rider, a fae prince and a vampire answer what you actually write. Free on iPhone. 18+.">
+<meta property="og:url" content="https://moodoraapp.github.io/rosequill/">
+<meta property="og:image" content="https://moodoraapp.github.io/rosequill/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/cormorant-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Hangi karakter: reklam bağlantısındaki ?c= (rhys, kael, lucien). İlk sahne görseli hemen yüklensin diye burada.
+(function () {
+  var c = (new URLSearchParams(location.search).get('c') || '').toLowerCase();
+  if (!/^(rhys|kael|lucien)$/.test(c)) c = 'rhys';
+  document.documentElement.setAttribute('data-c', c);
+  var l = document.createElement('link');
+  l.rel = 'preload'; l.as = 'image'; l.href = 'img/' + c + '.webp';
+  l.setAttribute('fetchpriority', 'high');
+  document.head.appendChild(l);
+})();
+</script>
+<style>
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cormorant-600.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:600;font-display:swap;src:url(fonts/cormorant-600-italic.woff2) format("woff2")}
+@font-face{font-family:Literata;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/literata-400.woff2) format("woff2")}
+@font-face{font-family:Literata;font-style:italic;font-weight:400;font-display:swap;src:url(fonts/literata-400-italic.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/inter.woff2) format("woff2")}
+
+/* Uygulamanın Figma sistemi (Rosequill, Color/Spacing/Radius). */
+:root{
+  --canvas:#0b0810;--surface:#120d18;--raised:#1f1729;--overlay:#2a2036;
+  --accent:#e9bc6e;--accent-soft:#3d2c14;--romance-soft:#4a1d31;
+  --line-subtle:#2a2036;--line:#3a2e4a;--line-accent:#e9bc6e;
+  --text:#fbf6ee;--text-2:#cdbedb;--text-3:#7f7194;--on-accent:#0b0810;--text-accent:#f2d398;--text-romance:#f4afc3;
+  --icon-2:#a898bc;--icon-accent:#e9bc6e;--icon-romance:#eb7f9f;
+  --display:"Cormorant Garamond",Georgia,serif;--reading:Literata,Georgia,serif;--ui:Inter,-apple-system,system-ui,sans-serif;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--canvas);color:var(--text);font:400 15px/20px var(--ui);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a:focus-visible{outline:2px solid var(--text-accent);outline-offset:3px;border-radius:12px}
+h1,h2,p,blockquote,figure,ul{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Tipografi (Display/*, Reading/*, Overline, Caption) */
+.overline{font:600 12px/16px var(--ui);letter-spacing:1.2px;text-transform:uppercase;color:var(--text-accent)}
+.display-l{font:600 34px/38px var(--display);letter-spacing:-.3px;text-wrap:balance}
+.display-m{font:600 26px/30px var(--display);text-wrap:pretty}
+.display-italic{font:italic 600 21px/27px var(--display);color:var(--text-accent);text-wrap:pretty}
+.reading{font:400 17px/28px var(--reading)}
+.caption{font:500 11px/13px var(--ui);letter-spacing:.2px;color:var(--text-3)}
+.footnote{font:400 13px/18px var(--ui)}
+
+.page{position:relative;max-width:430px;margin:0 auto;overflow:hidden;background:var(--canvas)}
+
+/* Üst bar */
+.top{position:absolute;inset:0 0 auto;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 20px 0}
+.brand{display:flex;align-items:center;gap:8px;font:600 20px/24px var(--display)}
+.brand img{width:26px;height:26px;border-radius:7px}
+.age{font:500 11px/13px var(--ui);letter-spacing:.2px;color:var(--text-2);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+
+/* 1 · İlk sahne */
+.scene{position:relative}
+.art{position:relative;height:min(585px,74svh);overflow:hidden}
+.art img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,8,16,.15) 0%,rgba(11,8,16,0) 45%,rgba(11,8,16,.85) 78%,var(--canvas) 100%)}
+.scene-copy{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;padding:0 20px 28px;margin-top:calc(-1 * clamp(150px,27svh,233px))}
+.premise{color:var(--text)}
+.bubble{background:var(--surface);border:1px solid var(--line-subtle);border-radius:20px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.speaker{display:flex;align-items:center;gap:8px;font:600 12px/16px var(--ui);letter-spacing:1px;text-transform:uppercase;color:var(--text-romance)}
+.speaker img{width:28px;height:28px;border-radius:50%;border:1.05px solid var(--line-accent);object-fit:cover}
+.bubble blockquote{font:400 17px/28px var(--reading);color:var(--text)}
+.ask{font:600 13px/18px var(--ui);color:var(--text-2)}
+.moves{display:flex;flex-wrap:wrap;gap:8px}
+.move{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:7px 14px 7px 12px;background:var(--raised);border:1px solid var(--line);border-radius:999px;font:400 15px/20px var(--ui);color:var(--text);transition:transform .12s var(--ease-out),border-color .2s,background-color .2s}
+.move svg{flex:none;width:16px;height:16px;color:var(--icon-accent)}
+.composer{display:flex;gap:8px;align-items:center}
+.field{flex:1;display:flex;align-items:center;height:48px;padding:0 18px;background:var(--raised);border:1px solid var(--line);border-radius:999px;font:400 15px/20px var(--ui);color:var(--text-3)}
+.send{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:999px;background:var(--accent);color:var(--on-accent)}
+.send svg{width:22px;height:22px}
+.scene .caption{text-align:center}
+@media (max-height:780px) and (max-width:719px){.art{height:64svh}}
+@media (hover:hover){.move:hover{border-color:var(--line-accent)}.composer:hover .field{border-color:var(--line-accent)}}
+.move:active,.composer:active,.card:active,.btn:active{transform:scale(.97)}
+
+/* 2 · Cevap veriyor, hatırlıyor */
+.plays{display:flex;flex-direction:column;gap:16px;padding:56px 20px}
+.you{align-self:flex-end;max-width:80%;background:rgba(74,29,49,.92);border:1px solid var(--line-subtle);border-radius:20px 20px 6px 20px;padding:12px 16px;font:italic 400 17px/28px var(--reading)}
+.gap{height:24px}
+.toast{align-self:flex-start;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;background:var(--raised);border:1px solid var(--icon-romance);border-radius:999px}
+.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--romance-soft);color:var(--icon-romance)}
+.mark svg{width:18px;height:18px}
+.toast b{font:600 15px/20px var(--ui)}
+.toast b span{color:var(--text-romance);margin-left:5px}
+.toast small{display:block;font:400 13px/18px var(--ui);color:var(--text-2)}
+.meter{width:44px;height:4px;border-radius:999px;background:var(--overlay);margin-left:6px;overflow:hidden}
+.meter i{display:block;width:70%;height:100%;border-radius:999px;background:var(--icon-romance)}
+.memories{list-style:none;padding:0;display:flex;flex-direction:column;gap:16px}
+.memory{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:46px;background:var(--raised);border:1px solid var(--line-subtle);border-radius:12px;font:400 15px/20px var(--ui)}
+.memory span{flex:1}
+.memory svg{flex:none;width:18px;height:18px;color:var(--icon-2)}
+.memory.pinned{background:var(--accent-soft);border-color:var(--line-accent)}
+.memory.pinned svg:first-child{color:var(--icon-accent)}
+
+/* 3 · Onu seç */
+.cast-head{display:flex;flex-direction:column;gap:8px;padding:24px 20px 0}
+.cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;padding:20px 20px 32px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cards::-webkit-scrollbar{display:none}
+.card{position:relative;flex:none;width:280px;height:420px;border-radius:24px;overflow:hidden;background:var(--raised);border:1px solid var(--line-subtle);scroll-snap-align:start;transition:transform .12s var(--ease-out)}
+.card img{width:100%;height:402px;object-fit:cover;object-position:50% 10%}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,8,16,0) 48%,rgba(11,8,16,.94) 84%,var(--canvas) 100%)}
+.card-copy{position:absolute;z-index:1;left:0;right:0;bottom:20px;padding:0 18px;display:flex;flex-direction:column;gap:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;background:var(--overlay);font:600 13px/18px var(--ui);color:var(--text-2)}
+
+/* 4 · Mektup */
+.letter{position:relative;min-height:640px;display:flex;align-items:flex-end}
+.letter>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8}
+.letter::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(11,8,16,.85) 0%,rgba(11,8,16,.25) 14%,rgba(11,8,16,.6) 42%,rgba(11,8,16,.92) 62%,var(--canvas) 100%)}
+.letter-copy{position:relative;z-index:2;display:flex;flex-direction:column;gap:16px;padding:0 20px 48px}
+.letter .reading{color:var(--text-2)}
+html[data-c="lucien"] .letter{display:none}
+
+/* Düğmeler (Button: Primary/Secondary, Large/Medium) */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;padding:0 24px;border-radius:999px;font:600 17px/22px var(--ui);transition:transform .12s var(--ease-out),box-shadow .2s}
+.btn-primary{background:var(--accent);color:var(--on-accent);box-shadow:0 6px 24px rgba(233,188,110,.35)}
+.btn-secondary{background:var(--raised);color:var(--text);border:1px solid var(--line)}
+.btn-medium{height:44px;padding:0 18px;font-size:15px;line-height:20px}
+
+/* 5 · Son çağrı */
+.final{display:flex;flex-direction:column;align-items:center;gap:16px;padding:64px 20px 40px;text-align:center}
+.badge img{height:54px;width:auto}
+.final .footnote{color:var(--text-2)}
+
+/* 6 · Alt bilgi */
+.foot{border-top:1px solid var(--line-subtle);padding:24px 20px calc(120px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.foot p{color:var(--text-3)}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 20px;font:600 13px/18px var(--ui);color:var(--text-2)}
+.foot nav a:hover{color:var(--text)}
+
+/* Yapışkan çubuk */
+.dock{position:fixed;z-index:5;left:50%;bottom:0;width:100%;max-width:430px;display:flex;align-items:center;gap:12px;padding:12px 12px calc(12px + env(safe-area-inset-bottom)) 16px;background:rgba(18,13,24,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--line-subtle);transform:translate(-50%,110%);transition:transform .42s var(--ease-out);visibility:hidden}
+.dock.on{transform:translate(-50%,0);visibility:visible}
+.dock img{width:40px;height:40px;border-radius:10px}
+.dock div{flex:1;min-width:0}
+.dock b{display:block;font:600 15px/20px var(--ui)}
+.dock small{display:block;font:500 11px/13px var(--ui);letter-spacing:.2px;color:var(--text-2)}
+
+/* Giriş hareketi: görsel yavaşça netleşir, metin sırayla gelir (slow in/out, overlapping action) */
+@media (prefers-reduced-motion:no-preference){
+  .art img{animation:art 1.1s var(--ease-out) both}
+  .scene-copy>*{animation:rise .6s var(--ease-out) both}
+  .scene-copy>:nth-child(1){animation-delay:.15s}.scene-copy>:nth-child(2){animation-delay:.22s}.scene-copy>:nth-child(3){animation-delay:.42s}
+  .scene-copy>:nth-child(4){animation-delay:.62s}.scene-copy>:nth-child(5){animation-delay:.68s}.scene-copy>:nth-child(6){animation-delay:.74s}.scene-copy>:nth-child(7){animation-delay:.8s}
+}
+@keyframes art{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Geniş ekran: telefon genişliğinde sütun, arkada bulanık portre */
+@media (min-width:720px){
+  body{background:#07050a}
+  body::before{content:"";position:fixed;inset:-40px;background:var(--bg-art) center/cover no-repeat;filter:blur(40px) saturate(.9);opacity:.35;z-index:-1}
+  .page{margin:32px auto;border-radius:28px;border:1px solid var(--line-subtle);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .art{height:585px}
+  .scene-copy{margin-top:-233px}
+  .foot{padding-bottom:32px}
+}
+html[data-c="rhys"]{--bg-art:url(img/rhys.webp)}html[data-c="kael"]{--bg-art:url(img/kael.webp)}html[data-c="lucien"]{--bg-art:url(img/lucien.webp)}
+</style>
 </head>
 <body>
-<header><a class="brand" href="./"><img src="icon-192.png" alt="" width="32" height="32">Rosequill</a></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-quill" viewBox="0 0 24 24"><path d="M4.5 20.5L6 17C7 9 12 4 20 4C20 11 15.5 15.5 8 16.5M10 13L15 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5.5M18 11.5L12 5.5L6 11.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20C12 20 4.5 15.4 4.5 9.9C4.6 9.1 4.9 8.3 5.4 7.6C5.9 6.9 6.6 6.4 7.4 6.2C8.2 5.9 9 5.8 9.8 6C10.7 6.2 11.4 6.6 12 7.2C12.6 6.6 13.3 6.2 14.2 6C15 5.8 15.8 5.9 16.6 6.2C17.4 6.4 18.1 6.9 18.6 7.6C19.1 8.3 19.4 9.1 19.5 9.9C19.5 15.4 12 20 12 20Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 12.5V21M9.5 3.5H14.5L13.7 9L17 12.5H7L10.3 9L9.5 3.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5L5.4 15.6L16.2 4.8C16.6 4.4 17.1 4.2 17.65 4.2C18.2 4.2 18.7 4.4 19.1 4.8L19.2 4.9C19.6 5.3 19.8 5.8 19.8 6.35C19.8 6.9 19.6 7.4 19.2 7.8L8.4 18.6L4.5 19.5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="page">
+<header class="top">
+  <a class="brand" href="./" aria-label="Rosequill home"><img src="img/icon-64.webp" alt="" width="26" height="26">Rosequill</a>
+  <span class="age" aria-label="For adults 18 and older">18+</span>
+</header>
+
 <main>
-<section class="hero">
-<h1>Fantasy romance you write together.</h1>
-<p>Tap a suggested move or type your own. The character answers what you said, remembers it, and the story goes where you take it. For adults 18 and older; characters are AI.</p>
-<p class="muted">Coming to the App Store.</p>
+<section class="scene" aria-labelledby="premise">
+  <div class="art"><img id="hero-art" alt="" width="780" height="1170" fetchpriority="high"><noscript><img src="img/rhys.webp" alt="" width="780" height="1170"></noscript></div>
+  <div class="scene-copy">
+    <p class="overline" id="story">Ashes of Emberfall · Enemies to lovers</p>
+    <h1 class="display-m premise" id="premise">Your airship went down behind enemy lines. The last dragon rider found you first.</h1>
+    <figure class="bubble">
+      <figcaption class="speaker"><img id="avatar" src="img/rhys-avatar.webp" alt="" width="28" height="28"><span id="name">Rhys</span></figcaption>
+      <blockquote id="line">“Ember thinks you look like breakfast. I haven’t decided yet.”</blockquote>
+    </figure>
+    <p class="ask">What do you say?</p>
+    <div class="moves" id="moves">
+      <a class="move store" href="https://apps.apple.com/app/apple-store/id6842261925?pt=128496550&amp;ct=site&amp;mt=8"><svg aria-hidden="true"><use href="#i-quill"/></svg><span>Tell Ember I’m mostly bones.</span></a>
+      <a class="move store" href="https://apps.apple.com/app/apple-store/id6842261925?pt=128496550&amp;ct=site&amp;mt=8"><svg aria-hidden="true"><use href="#i-quill"/></svg><span>Brave, then. Your name first.</span></a>
+    </div>
+    <a class="composer store" href="https://apps.apple.com/app/apple-store/id6842261925?pt=128496550&amp;ct=site&amp;mt=8" aria-label="Write your own line in the Rosequill app">
+      <span class="field">Or write your own line…</span>
+      <span class="send"><svg aria-hidden="true"><use href="#i-send"/></svg></span>
+    </a>
+    <p class="caption">Continue in the free app  ·  18+  ·  Characters are AI</p>
+  </div>
+</section>
+<script>
+// İlk sahnenin metinleri karaktere göre (kayıtlardaki ve uygulamadaki gerçek açılışlar).
+(function () {
+  var D = {
+    kael: { story: 'The Thorn Crown · Morally grey', premise: 'You stole the Thorn Crown to save your sister. The fae court sent its shadow prince to take it back.', name: 'Kael', line: '“You walk into a fae garden at midnight and expect to leave with your name?”', moves: ['Offer a bargain', 'Ask about the crown'] },
+    lucien: { story: 'Blood Moon Pact · A blood debt', premise: 'Your balcony door was locked. At the thirteenth bell, it swings open anyway.', name: 'Lucien', line: '“Forgive the hour, little creditor. Tell me: what will you take?”', moves: ['Name my price.', 'Let him in.'] }
+  };
+  var c = document.documentElement.getAttribute('data-c');
+  document.getElementById('hero-art').src = 'img/' + c + '.webp';
+  var d = D[c]; if (!d) return;
+  document.getElementById('story').textContent = d.story;
+  document.getElementById('premise').textContent = d.premise;
+  document.getElementById('name').textContent = d.name;
+  document.getElementById('line').textContent = d.line;
+  document.getElementById('avatar').src = 'img/' + c + '-avatar.webp';
+  var m = document.querySelectorAll('#moves .move span');
+  for (var i = 0; i < m.length; i++) m[i].textContent = d.moves[i];
+})();
+</script>
+
+<section class="plays" aria-labelledby="plays-title">
+  <p class="overline">How it plays</p>
+  <h2 class="display-l" id="plays-title">He answers what you actually say.</h2>
+  <p class="you">Tell her I bite back.</p>
+  <figure class="bubble">
+    <figcaption class="speaker"><img src="img/rhys-avatar.webp" alt="" width="28" height="28" loading="lazy">Rhys</figcaption>
+    <blockquote>“…Try it on me and I might let you.”</blockquote>
+  </figure>
+  <div class="gap" aria-hidden="true"></div>
+  <h2 class="display-l">And he remembers.</h2>
+  <div class="toast" role="img" aria-label="Kael’s trust plus 3: you didn’t lie to him">
+    <span class="mark"><svg aria-hidden="true"><use href="#i-heart"/></svg></span>
+    <span><b>Kael’s trust<span>+3</span></b><small>You didn’t lie to him.</small></span>
+    <span class="meter" aria-hidden="true"><i></i></span>
+  </div>
+  <ul class="memories" aria-label="What Kael remembers">
+    <li class="memory pinned"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>You stole the Thorn Crown for your sister.</span><svg aria-hidden="true"><use href="#i-edit"/></svg></li>
+    <li class="memory"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>You refused his first bargain.</span><svg aria-hidden="true"><use href="#i-edit"/></svg></li>
+    <li class="memory"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>You never told him your real name.</span><svg aria-hidden="true"><use href="#i-edit"/></svg></li>
+  </ul>
+</section>
+
+<section aria-labelledby="cast-title">
+  <div class="cast-head">
+    <p class="overline">Pick your story</p>
+    <h2 class="display-l" id="cast-title">Choose who you fall for.</h2>
+  </div>
+  <div class="cards">
+    <a class="card store" href="https://apps.apple.com/app/apple-store/id6842261925?pt=128496550&amp;ct=site&amp;mt=8" aria-label="Rhys, Ashes of Emberfall. Start his story on the App Store">
+      <img src="img/rhys.webp" alt="" width="780" height="1170" loading="lazy">
+      <span class="card-copy"><span class="overline">Ashes of Emberfall</span><span class="display-l">Rhys</span><span class="tags"><span class="tag">Enemies to lovers</span><span class="tag">Dragon rider</span></span></span>
+    </a>
+    <a class="card store" href="https://apps.apple.com/app/apple-store/id6842261925?pt=128496550&amp;ct=site&amp;mt=8" aria-label="Kael, The Thorn Crown. Start his story on the App Store">
+      <img src="img/kael.webp" alt="" width="780" height="1170" loading="lazy">
+      <span class="card-copy"><span class="overline">The Thorn Crown</span><span class="display-l">Kael</span><span class="tags"><span class="tag">Morally grey</span><span class="tag">Fae prince</span></span></span>
+    </a>
+    <a class="card store" href="https://apps.apple.com/app/apple-store/id6842261925?pt=128496550&amp;ct=site&amp;mt=8" aria-label="Lucien, Blood Moon Pact. Start his story on the App Store">
+      <img src="img/lucien.webp" alt="" width="780" height="1170" loading="lazy">
+      <span class="card-copy"><span class="overline">Blood Moon Pact</span><span class="display-l">Lucien</span><span class="tags"><span class="tag">A blood debt</span><span class="tag">Vampire</span></span></span>
+    </a>
+  </div>
+</section>
+
+<section class="letter" aria-labelledby="letter-title">
+  <img src="img/balcony.webp" alt="" width="780" height="1280" loading="lazy">
+  <div class="letter-copy">
+    <p class="overline">Blood Moon Pact</p>
+    <h2 class="display-l" id="letter-title">Your balcony door was locked. At the thirteenth bell, it swings open anyway.</h2>
+    <p class="reading">A man in an old-fashioned coat sits on your railing as if he has always had a key. Tonight a three-hundred-year-old debt passes to you.</p>
+    <p class="display-italic">“Forgive the hour, little creditor. Tell me: what will you take?”</p>
+    <a class="btn btn-secondary store" href="https://apps.apple.com/app/apple-store/id6842261925?pt=128496550&amp;ct=site&amp;mt=8">Answer Lucien</a>
+  </div>
+</section>
+
+<section class="final" id="final" aria-labelledby="final-title">
+  <h2 class="display-l" id="final-title">Your first scene is waiting.</h2>
+  <a class="badge store" href="https://apps.apple.com/app/apple-store/id6842261925?pt=128496550&amp;ct=site&amp;mt=8"><img src="img/app-store-badge.svg" alt="Download on the App Store" width="162" height="54"></a>
+  <p class="footnote">Free  ·  iPhone  ·  18+</p>
 </section>
 </main>
-<footer><nav><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support</a><a href="tr/gizlilik.html">Türkçe</a></nav></footer>
+
+<footer class="foot">
+  <p class="footnote">Characters are AI. Stories are fiction. For adults 18+.</p>
+  <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support</a><a href="tr/gizlilik.html" lang="tr">Türkçe</a></nav>
+</footer>
+</div>
+
+<div class="dock" id="dock" aria-hidden="true">
+  <img src="img/icon-64.webp" alt="" width="40" height="40">
+  <div><b>Rosequill</b><small>Romantasy you write  ·  Free</small></div>
+  <a class="btn btn-primary btn-medium store" href="https://apps.apple.com/app/apple-store/id6842261925?pt=128496550&amp;ct=site&amp;mt=8" tabindex="-1">Get the app</a>
+</div>
+
+<script>
+// App Store bağlantıları reklamın ct kodunu taşır (App Store Connect kampanya ölçümü). Alt çubuk ilk sahnenin cevapları görünmez olunca çıkar.
+(function () {
+  var ct = (new URLSearchParams(location.search).get('ct') || 'site').replace(/[^a-z0-9_]/gi, '').slice(0, 40) || 'site';
+  var url = 'https://apps.apple.com/app/apple-store/id6842261925?pt=128496550&ct=' + ct + '&mt=8';
+  var links = document.querySelectorAll('a.store');
+  for (var i = 0; i < links.length; i++) links[i].href = url;
+  var dock = document.getElementById('dock');
+  if (!('IntersectionObserver' in window)) return;
+  var past = false, end = false;
+  function set() { var on = past && !end; dock.classList.toggle('on', on); dock.setAttribute('aria-hidden', on ? 'false' : 'true'); dock.querySelector('a').tabIndex = on ? 0 : -1; }
+  new IntersectionObserver(function (e) { past = !e[0].isIntersecting && e[0].boundingClientRect.top < 0; set(); }).observe(document.getElementById('moves'));
+  new IntersectionObserver(function (e) { end = e[0].isIntersecting; set(); }, { rootMargin: '0px 0px -10% 0px' }).observe(document.getElementById('final'));
+})();
+</script>
 </body>
 </html>
